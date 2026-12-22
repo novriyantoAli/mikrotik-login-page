@@ -50,7 +50,9 @@ func (h *SubscriberHandler) RegisterRoutes(api *gin.RouterGroup) {
 // every row here was sold by this system (PRD slice 2 butir 3).
 //
 //	@Summary		List active subscribers
-//	@Description	One row per Phone Number with a provisioned purchase: last Active Period end, latest Package snapshot, purchase count and derived state. Accounts created outside the application do not appear.
+//	@Description	One row per Phone Number with a provisioned purchase: last Active Period end,
+//	@Description	latest Package snapshot, purchase count and derived state. Accounts created
+//	@Description	outside the application do not appear.
 //	@Tags			admin-subscribers
 //	@Produce		json
 //	@Param			phone_number	query		string	false	"Exact Phone Number; the form a buyer types is accepted"
@@ -86,7 +88,8 @@ func (h *SubscriberHandler) ListSubscribers(c *gin.Context) {
 // mismatch and not an inactive account.
 //
 //	@Summary		Verify one subscriber against FreeRADIUS
-//	@Description	Returns the application's recorded Active Period end, the one FreeRADIUS holds, and whether they agree. A null side means that side holds no Active Period at all.
+//	@Description	Returns the application's recorded Active Period end, the one FreeRADIUS holds,
+//	@Description	and whether they agree. A null side means that side holds no Active Period at all.
 //	@Tags			admin-subscribers
 //	@Produce		json
 //	@Param			phone_number	path	string	true	"Phone Number, canonical or as the buyer typed it"
