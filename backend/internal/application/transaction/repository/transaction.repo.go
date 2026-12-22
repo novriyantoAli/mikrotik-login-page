@@ -47,6 +47,32 @@ type PanelListParams struct {
 	PageSize    int
 }
 
+// SubscriberListParams is the panel's subscriber search. The window bounds the
+// Active Period end rather than the purchase date, because "who expires today" is
+// the question an operator asks it, and it is half-open for the same reason the
+// Transaction window is.
+type SubscriberListParams struct {
+	PhoneNumber string
+	ExpiresFrom *time.Time
+	ExpiresTo   *time.Time
+	Page        int
+	PageSize    int
+}
+
+// SubscriberAggregate is one Phone Number's purchased subscriptions as one row:
+// the last Active Period end across its provisioned Transactions, the snapshot of
+// its newest purchase, and how many purchases that took. It belongs to
+// persistence rather than to a DTO: it is a query result, not an HTTP body.
+type SubscriberAggregate struct {
+	PhoneNumber    string    `gorm:"column:phone_number"`
+	AppExpiresAt   time.Time `gorm:"column:app_expires_at"`
+	PurchaseCount  int64     `gorm:"column:purchase_count"`
+	PackageID      uint      `gorm:"column:package_id"`
+	PackageName    string    `gorm:"column:package_name"`
+	AmountIDR      int64     `gorm:"column:amount_idr"`
+	LastPurchaseAt time.Time `gorm:"column:last_purchase_at"`
+}
+
 // SnapshotTarget is a pending Transaction whose catalog snapshot is still
 // missing, reduced to the two fields the backfill needs. It belongs to
 // persistence rather than to a DTO: it is a migration query result, not an HTTP
@@ -114,6 +140,16 @@ type Repository interface {
 	// returned because the panel shows the snapshot the buyer was sold; the PIN is
 	// not part of the mapping and never leaves this repository for this caller.
 	ListForPanel(ctx context.Context, params PanelListParams) ([]entity.Transaction, int64, error)
+	// ListSubscribers returns one page of the panel's subscriber list: one row per
+	// Phone Number with a provisioned Transaction, built by the aggregate in SQL so
+	// a buyer with ten Extends is one row and not ten (PRD slice 2 butir 3).
+	ListSubscribers(ctx context.Context, params SubscriberListParams) ([]SubscriberAggregate, int64, error)
+	// SubscriberExpiration returns the Active Period end the application's own
+	// recorded purchases imply for one Phone Number, or found=false when the number
+	// has no provisioned Transaction. It is the "app" side of the panel's
+	// verification against FreeRADIUS, and it reads the same expression the list
+	// does so a row and its verification cannot disagree.
+	SubscriberExpiration(ctx context.Context, phoneNumber string) (time.Time, bool, error)
 	// RecordPINReveal appends the trail row of one PIN reveal attempt. A reveal
 	// changes no row, so there is no change to commit the row with; this method
 	// opens the transaction the entry is written in itself, through the same

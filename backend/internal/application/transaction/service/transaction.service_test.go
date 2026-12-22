@@ -16,6 +16,7 @@ import (
 	packagesentity "github.com/novriyantoAli/mikrotik-login-page/backend/internal/application/packages/entity"
 	packageservice "github.com/novriyantoAli/mikrotik-login-page/backend/internal/application/packages/service"
 	"github.com/novriyantoAli/mikrotik-login-page/backend/internal/application/payment"
+	"github.com/novriyantoAli/mikrotik-login-page/backend/internal/application/provisioning"
 	"github.com/novriyantoAli/mikrotik-login-page/backend/internal/application/transaction/dto"
 	"github.com/novriyantoAli/mikrotik-login-page/backend/internal/application/transaction/entity"
 	"github.com/novriyantoAli/mikrotik-login-page/backend/internal/application/transaction/repository"
@@ -51,6 +52,23 @@ type fakeRepository struct {
 	// test can assert "exactly one, and never a PIN" (ADR 0027 §4).
 	revealEntries []audit.Entry
 	revealErr     error
+
+	// subscribers is the panel's aggregate store. The fake returns the rows a
+	// caller set instead of folding Transaction rows itself: the aggregation is
+	// SQL, so it is proven against Postgres, and a second implementation here
+	// would only agree with itself (mocking.md).
+	subscribers *subscriberStore
+}
+
+// subscriberStore is the fake's stand-in for the panel's aggregate queries.
+type subscriberStore struct {
+	rows       []repository.SubscriberAggregate
+	total      int64
+	err        error
+	asked      []repository.SubscriberListParams
+	expiration *time.Time
+	expireErr  error
+	verified   []string
 }
 
 var _ repository.Repository = (*fakeRepository)(nil)
@@ -579,6 +597,31 @@ func mustCipher() *pin.Cipher {
 	return cipher
 }
 
+func (r *fakeRepository) ListSubscribers(
+	_ context.Context,
+	params repository.SubscriberListParams,
+) ([]repository.SubscriberAggregate, int64, error) {
+	r.subscribers.asked = append(r.subscribers.asked, params)
+	if r.subscribers.err != nil {
+		return nil, 0, r.subscribers.err
+	}
+	return r.subscribers.rows, r.subscribers.total, nil
+}
+
+func (r *fakeRepository) SubscriberExpiration(
+	_ context.Context,
+	phoneNumber string,
+) (time.Time, bool, error) {
+	r.subscribers.verified = append(r.subscribers.verified, phoneNumber)
+	if r.subscribers.expireErr != nil {
+		return time.Time{}, false, r.subscribers.expireErr
+	}
+	if r.subscribers.expiration == nil {
+		return time.Time{}, false, nil
+	}
+	return *r.subscribers.expiration, true, nil
+}
+
 type recordingWaker struct{ tasks []string }
 
 // fakeSMSStatusReader is the outbox read port: a page of statuses keyed by Phone
@@ -626,6 +669,11 @@ type fixture struct {
 	reconciler  service.Reconciler
 	backfiller  service.SnapshotBackfiller
 	logger      *zap.Logger
+
+	subscribers        *subscriberStore
+	subscriberRadius   *fakeSubscriberRadius
+	subscriberSettings service.SubscriberSettings
+	subscribersReader  service.SubscriberReader
 }
 
 type fakeClock struct{ now time.Time }
@@ -664,6 +712,10 @@ func newFixtureWithLogger(logger *zap.Logger) *fixture {
 	f.reader = &fakeRadiusReader{}
 	f.outbox = &fakeSMSOutbox{}
 	f.smsStatus = &fakeSMSStatusReader{statuses: map[string]notificationservice.DeliveryStatus{}}
+	f.subscribers = &subscriberStore{}
+	f.repo.subscribers = f.subscribers
+	f.subscriberRadius = &fakeSubscriberRadius{expirations: map[string]provisioning.Expiration{}}
+	f.subscriberSettings = service.SubscriberSettings{ExpiryWarning: 24 * time.Hour}
 	f.provisioner = service.NewProvisioner(
 		f.repo,
 		f.writer,
@@ -696,6 +748,13 @@ func newFixtureWithLogger(logger *zap.Logger) *fixture {
 		logger,
 	)
 	f.backfiller = service.NewSnapshotBackfiller(f.repo, f.catalog, logger)
+	f.subscribersReader = service.NewSubscriberReader(
+		f.repo,
+		f.subscriberRadius,
+		f.clock,
+		f.subscriberSettings,
+		logger,
+	)
 	return f
 }
 

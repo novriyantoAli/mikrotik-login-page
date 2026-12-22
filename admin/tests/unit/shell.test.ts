@@ -113,6 +113,9 @@ describe('panel shell', () => {
     render(ShellFixture);
 
     expect(await screen.findByRole('link', { name: 'Transaksi' })).toBeInTheDocument();
+    // Answering "is my internet still active" is support's daily question, so the
+    // subscriber list is open to them (ADR 0024 §3).
+    expect(screen.getByRole('link', { name: 'Pengguna' })).toBeInTheDocument();
     // Hiding the link is not authorisation, but it keeps a support operator from
     // walking into a 403 they cannot act on.
     expect(screen.queryByRole('link', { name: 'Audit' })).not.toBeInTheDocument();

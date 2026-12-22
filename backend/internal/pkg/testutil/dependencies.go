@@ -10,12 +10,14 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
 	"syscall"
 	"testing"
 	"time"
 
 	embeddedpostgres "github.com/fergusstrange/embedded-postgres"
+	"github.com/redis/go-redis/v9"
 )
 
 // Dependencies are the real servers integration tests run against. Postgres and
@@ -23,8 +25,19 @@ import (
 // FreeRADIUS's MySQL is external only, because a clean machine is not expected
 // to have a MySQL server.
 type Dependencies struct {
-	PostgresDSN        string
-	RedisAddr          string
+	PostgresDSN string
+	RedisAddr   string
+	// RedisPassword is the AUTH secret of an external Redis. It is empty for the
+	// redis-server this package starts, which is why the local spawn needs no
+	// secret: a test Redis reachable on the network is a shared one, and the
+	// deployment's own compose Redis requires AUTH (REDIS_PASSWORD).
+	RedisPassword string
+	// RedisDB is the selected database of an external Redis (TEST_REDIS_DB,
+	// default 0). Tests assume an empty keyspace — rate-limit windows and queue
+	// bookkeeping live there and nothing namespaces them per run — so the test
+	// binary flushes this index before it starts. Naming the index is how an
+	// operator keeps that flush off whatever else lives in the same server.
+	RedisDB            int
 	FreeRADIUSMySQLDSN string
 
 	stopPostgres func() error
@@ -58,10 +71,34 @@ func RunWithDependencies(m *testing.M) int {
 // StartDependencies resolves each dependency from the environment, starting a
 // real Postgres and Redis when TEST_POSTGRES_DSN / TEST_REDIS_ADDR are unset.
 func StartDependencies() (*Dependencies, error) {
+	redisDB, err := testRedisDB()
+	if err != nil {
+		return nil, err
+	}
+
 	deps := &Dependencies{
 		PostgresDSN:        os.Getenv("TEST_POSTGRES_DSN"),
 		RedisAddr:          os.Getenv("TEST_REDIS_ADDR"),
+		RedisPassword:      os.Getenv("TEST_REDIS_PASSWORD"),
+		RedisDB:            redisDB,
 		FreeRADIUSMySQLDSN: os.Getenv("TEST_FREERADIUS_MYSQL_DSN"),
+	}
+
+	// A secret or an index without an address names nothing to authenticate
+	// against: the redis-server started below is passwordless and on index 0, so
+	// silently dropping the value would leave the operator believing the tests can
+	// reach their Redis.
+	if deps.RedisAddr == "" {
+		switch {
+		case deps.RedisPassword != "":
+			return nil, fmt.Errorf(
+				"TEST_REDIS_PASSWORD is set but TEST_REDIS_ADDR is empty: set the address too, " +
+					"or unset the password to use the local redis-server")
+		case deps.RedisDB != 0:
+			return nil, fmt.Errorf(
+				"TEST_REDIS_DB is set but TEST_REDIS_ADDR is empty: set the address too, " +
+					"or unset the index to use the local redis-server")
+		}
 	}
 
 	if deps.PostgresDSN == "" {
@@ -79,9 +116,51 @@ func StartDependencies() (*Dependencies, error) {
 			return nil, err
 		}
 		deps.RedisAddr, deps.stopRedis = addr, stop
+	} else if err := flushExternalRedis(deps); err != nil {
+		// A leftover rate-limit window or queue entry from an earlier run makes a
+		// green suite fail later for no reason in the code; the assumption the whole
+		// suite rests on is an empty keyspace, so the binary establishes it.
+		deps.Stop()
+		return nil, err
 	}
 
 	return deps, nil
+}
+
+// testRedisDB reads TEST_REDIS_DB, defaulting to the redis-server's own index 0.
+func testRedisDB() (int, error) {
+	raw := strings.TrimSpace(os.Getenv("TEST_REDIS_DB"))
+	if raw == "" {
+		return 0, nil
+	}
+
+	index, err := strconv.Atoi(raw)
+	if err != nil || index < 0 {
+		return 0, fmt.Errorf("TEST_REDIS_DB must be a non-negative integer, got %q", raw)
+	}
+	return index, nil
+}
+
+// flushExternalRedis empties the database the tests were given. It is deliberately
+// loud about what it acts on: TEST_REDIS_ADDR must name a Redis that exists for
+// these tests, and TEST_REDIS_DB confines the flush to one index of it.
+func flushExternalRedis(deps *Dependencies) error {
+	client := redis.NewClient(&redis.Options{
+		Addr:     deps.RedisAddr,
+		Password: deps.RedisPassword,
+		DB:       deps.RedisDB,
+	})
+	defer func() { _ = client.Close() }()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	if err := client.FlushDB(ctx).Err(); err != nil {
+		return fmt.Errorf(
+			"flush TEST_REDIS_DB %d on %s: %w (TEST_REDIS_ADDR must name a Redis dedicated to these tests)",
+			deps.RedisDB, deps.RedisAddr, err)
+	}
+	return nil
 }
 
 // Stop shuts every started dependency down; safe to call more than once.

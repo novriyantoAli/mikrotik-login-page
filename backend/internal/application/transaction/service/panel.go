@@ -88,15 +88,7 @@ func panelParams(filter *dto.AdminTransactionFilter) (repository.PanelListParams
 		return params, nil
 	}
 
-	if filter.Page > 0 {
-		params.Page = filter.Page
-	}
-	if filter.PageSize > 0 {
-		params.PageSize = filter.PageSize
-	}
-	if params.PageSize > maxPanelPageSize {
-		params.PageSize = maxPanelPageSize
-	}
+	params.Page, params.PageSize = panelPage(filter.Page, filter.PageSize)
 
 	state, err := panelState(filter.State)
 	if err != nil {
@@ -111,9 +103,9 @@ func panelParams(filter *dto.AdminTransactionFilter) (repository.PanelListParams
 	params.PhoneNumber = phoneNumber
 	params.PackageID = filter.PackageID
 
-	window, err := panelwindow.Of(filter.From, filter.To)
+	window, err := panelWindow(filter.From, filter.To, "")
 	if err != nil {
-		return params, panelDayError(err)
+		return params, err
 	}
 	params.From = window.From
 	params.To = window.To
@@ -150,14 +142,39 @@ func panelPhoneNumber(raw string) (string, error) {
 	return normalized, nil
 }
 
-// panelDayError maps the shared window's refusal onto this search's own filter error,
-// so a caller still branches on one sentinel (ErrFilterInvalid) per search.
-func panelDayError(err error) error {
-	var dateError *panelwindow.DateError
-	if errors.As(err, &dateError) {
-		return &FilterError{Field: dateError.Field, Reason: dateError.Reason}
+// panelPage clamps the page bounds every panel list uses. A zero size would
+// otherwise mean "no LIMIT" and hand back the whole table, and a page below one
+// would compute a negative offset. One helper, so a new list cannot inherit a
+// different clamp by copying one of them.
+func panelPage(page, pageSize int) (int, int) {
+	if page < 1 {
+		page = 1
 	}
-	return err
+	if pageSize < 1 {
+		pageSize = defaultPanelPageSize
+	}
+	if pageSize > maxPanelPageSize {
+		pageSize = maxPanelPageSize
+	}
+	return page, pageSize
+}
+
+// panelWindow parses the day bounds every panel list shares. fieldPrefix names the
+// two fields in the caller's own search ("" for from/to, "expires_" for
+// expires_from/expires_to), so the refused field is the one the operator typed.
+func panelWindow(rawFrom, rawTo, fieldPrefix string) (panelwindow.Window, error) {
+	window, err := panelwindow.Of(rawFrom, rawTo)
+	if err != nil {
+		var dateError *panelwindow.DateError
+		if errors.As(err, &dateError) {
+			return panelwindow.Window{}, &FilterError{
+				Field:  fieldPrefix + dateError.Field,
+				Reason: dateError.Reason,
+			}
+		}
+		return panelwindow.Window{}, err
+	}
+	return window, nil
 }
 
 // panelPhoneNumbers collects the page's Phone Numbers for the one status read.

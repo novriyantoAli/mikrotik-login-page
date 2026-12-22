@@ -4,6 +4,8 @@
 package transaction
 
 import (
+	"time"
+
 	"go.uber.org/fx"
 
 	"github.com/novriyantoAli/mikrotik-login-page/backend/internal/application/transaction/entity"
@@ -29,8 +31,10 @@ func Module() fx.Option {
 				}
 			},
 			sweepSettings,
+			subscriberSettings,
 			newPINCipher,
 			service.NewService,
+			service.NewSubscriberReader,
 			service.NewExpiry,
 			service.NewProvisioner,
 			service.NewReconciler,
@@ -70,6 +74,16 @@ func WorkerModule() fx.Option {
 // Migrations lists the Postgres tables this domain owns.
 func Migrations() []any {
 	return []any{&entity.Transaction{}}
+}
+
+// subscriberSettings is the panel's classification threshold. It reads the Account
+// Status key rather than a key of its own: one deployment has one answer to "when
+// is an Active Period almost over", and a second key is how the panel and the
+// buyer's own page start disagreeing (ADR 0017).
+func subscriberSettings(cfg *config.Config) service.SubscriberSettings {
+	return service.SubscriberSettings{
+		ExpiryWarning: time.Duration(cfg.Account.ExpiryWarningHours) * time.Hour,
+	}
 }
 
 // sweepSettings is the one place the three worker cadences are read from config:

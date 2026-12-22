@@ -72,6 +72,8 @@ type HarnessOption func(*harnessSettings)
 
 type harnessSettings struct {
 	redisAddr          *string
+	redisPassword      *string
+	redisDB            *int
 	freeRADIUSMySQLDSN *string
 	doubles            []DoublesOption
 }
@@ -79,6 +81,13 @@ type harnessSettings struct {
 // WithRedisAddr overrides the Redis instance used by the harness.
 func WithRedisAddr(addr string) HarnessOption {
 	return func(s *harnessSettings) { s.redisAddr = &addr }
+}
+
+// WithRedisPassword overrides the AUTH secret used with the harness's Redis. It
+// travels as its own option because WithRedisAddr replaces the address without
+// knowing whether its secret is the deployment's or an empty one.
+func WithRedisPassword(password string) HarnessOption {
+	return func(s *harnessSettings) { s.redisPassword = &password }
 }
 
 // WithFreeRADIUSMySQLDSN overrides the FreeRADIUS MySQL instance; an empty
@@ -107,6 +116,8 @@ func NewAPIHarness(t *testing.T, options ...HarnessOption) *APIHarness {
 
 	settings := harnessSettings{
 		redisAddr:          &deps.RedisAddr,
+		redisPassword:      &deps.RedisPassword,
+		redisDB:            &deps.RedisDB,
 		freeRADIUSMySQLDSN: &deps.FreeRADIUSMySQLDSN,
 	}
 	for _, option := range options {
@@ -115,7 +126,7 @@ func NewAPIHarness(t *testing.T, options ...HarnessOption) *APIHarness {
 
 	schema := NewPostgresSchema(t, deps.PostgresDSN)
 	ApplyPostgresEnv(t, deps.PostgresDSN, schema)
-	ApplyRedisEnv(t, *settings.redisAddr)
+	ApplyRedisEnv(t, *settings.redisAddr, *settings.redisPassword, *settings.redisDB)
 	ApplyMySQLEnv(t, *settings.freeRADIUSMySQLDSN)
 	ApplyPINEnv(t)
 	// Every test schema is a fresh deployment, so `migrate` needs the first-owner

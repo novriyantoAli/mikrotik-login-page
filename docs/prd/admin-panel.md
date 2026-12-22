@@ -71,7 +71,7 @@ Menambah **Admin Panel** ke monorepo sebagai aktor dan permukaan tersendiri:
 
 25. Sebagai support, saya ingin melihat daftar pengguna aktif (Phone Number, Package terakhir, expiry, jumlah pembelian), sehingga saya bisa memastikan seorang pelanggan memang masih punya masa aktif.
 26. Sebagai support, saya ingin daftar itu menyaring berdasarkan jendela kedaluwarsa (mis. habis dalam 3 hari), sehingga saya bisa menjawab "kapan masa aktif saya habis?".
-27. Sebagai support, saya ingin halaman detail satu pengguna memverifikasi expiry-nya ke FreeRADIUS, sehingga saya tahu apakah catatan pembelian aplikasi masih cocok dengan yang dipegang hotspot.
+27. Sebagai support, saya ingin memverifikasi expiry satu pengguna langsung dari baris daftarnya ke FreeRADIUS, sehingga saya tahu apakah catatan pembelian aplikasi masih cocok dengan yang dipegang hotspot.
 28. Sebagai support, saya ingin daftar itu menyebut dirinya "menurut catatan pembelian aplikasi", sehingga saya tidak salah menyimpulkan untuk akun yang dibuat di luar aplikasi.
 29. Sebagai auditor, saya ingin melihat daftar pengguna aktif, sehingga saya bisa memeriksa klaim jumlah pelanggan.
 30. Sebagai admin, saya ingin filter dan paginasi yang sama bentuknya dengan daftar Transaction, sehingga saya tidak perlu mempelajari dua pola.
@@ -157,7 +157,7 @@ Menambah **Admin Panel** ke monorepo sebagai aktor dan permukaan tersendiri:
 
 - `transaction.Service.ListSubscribers(ctx, params)`: agregat per Phone Number dari Transaction `provisioned` — `MAX(provision_target_expiration)`, Package terakhir dari snapshot, jumlah pembelian, status turunan (`active`/`expiring`/`expired`) memakai ambang yang sama dengan ADR 0017.
 - Daftar diberi label eksplisit **"menurut catatan pembelian aplikasi"**: akun yang dibuat Mikhmon/dengan tangan tidak muncul, dan itu dinyatakan di UI, bukan hanya di dokumen.
-- Detail per pengguna memverifikasi satu nomor ke FreeRADIUS memakai `ExpirationReader` yang sudah ada dan menampilkan cocok/tidak cocok.
+- Verifikasi per baris: satu tombol pada baris pengguna memverifikasi satu nomor ke FreeRADIUS memakai `ExpirationReader` yang sudah ada dan menampilkan cocok/tidak cocok — tidak ada halaman detail terpisah.
 
 ### Domain backend `admin`
 

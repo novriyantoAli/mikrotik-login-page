@@ -74,6 +74,10 @@ func Module() fx.Option {
 			// And for the audit reader: one GET over the trail the domain writes,
 			// guarded to owner and auditor (ADR 0027 §3).
 			handler.NewAuditHandler,
+			// The subscriber list and its FreeRADIUS verification: two reads over
+			// the transaction domain's own aggregate, open to every role because
+			// neither hands out a credential (ADR 0024 §3).
+			handler.NewSubscriberHandler,
 		),
 	)
 }
