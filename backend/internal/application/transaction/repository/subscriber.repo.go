@@ -13,28 +13,36 @@ import (
 	"go.uber.org/zap"
 )
 
+// subscriberProvisioned is the predicate every subscriber read shares: only a
+// provisioned purchase ever reached FreeRADIUS, and only a row carrying the
+// target expiration has an Active Period end to report. A pending or expired
+// purchase, and an account created directly in FreeRADIUS, are both excluded by
+// it (PRD slice 2 butir 3).
+const subscriberProvisioned = `state = 'provisioned' AND provision_target_expiration IS NOT NULL`
+
+// subscriberExpiry is the one expression for "the Active Period end the
+// application's own purchases imply". The list and the verification both build
+// on it, so a row and its verification cannot disagree about which purchase
+// counts.
+const subscriberExpiry = `MAX(provision_target_expiration)`
+
 // subscriberCTE is the aggregate every subscriber read starts from. DISTINCT ON
 // keeps the newest provisioned Transaction per Phone Number (for its snapshot),
 // while the window functions still see every row of the partition — they are
 // evaluated before DISTINCT — so MAX and COUNT describe all of the buyer's
 // purchases, not just the newest one.
-//
-// Only provisioned rows count: a pending or expired purchase never reached
-// FreeRADIUS, and an account created outside the application has no row here at
-// all, which is the boundary the panel states in words (PRD slice 2 butir 3).
 const subscriberCTE = `
 WITH subscribers AS (
     SELECT DISTINCT ON (phone_number)
         phone_number,
-        MAX(provision_target_expiration) OVER (PARTITION BY phone_number) AS app_expires_at,
+        ` + subscriberExpiry + ` OVER (PARTITION BY phone_number) AS app_expires_at,
         COUNT(*) OVER (PARTITION BY phone_number) AS purchase_count,
         package_id,
         package_name,
         amount_idr,
         created_at AS last_purchase_at
     FROM transactions
-    WHERE state = 'provisioned'
-      AND provision_target_expiration IS NOT NULL
+    WHERE ` + subscriberProvisioned + `
     ORDER BY phone_number, created_at DESC, id DESC
 )`
 
@@ -81,19 +89,18 @@ LIMIT ? OFFSET ?`
 	return rows, total, nil
 }
 
-// SubscriberExpiration answers for one Phone Number with the same expression the
-// list uses, so a row can never show one end while its verification compares
-// another.
+// SubscriberExpiration answers for one Phone Number with the same predicate and
+// expression the list uses (subscriberProvisioned, subscriberExpiry), so a row
+// can never show one end while its verification compares another.
 func (r *transactionRepository) SubscriberExpiration(
 	ctx context.Context,
 	phoneNumber string,
 ) (time.Time, bool, error) {
-	const query = `
-SELECT MAX(provision_target_expiration) AS app_expires_at
+	query := `
+SELECT ` + subscriberExpiry + ` AS app_expires_at
 FROM transactions
 WHERE phone_number = ?
-  AND state = 'provisioned'
-  AND provision_target_expiration IS NOT NULL`
+  AND ` + subscriberProvisioned
 
 	var row struct {
 		AppExpiresAt *time.Time `gorm:"column:app_expires_at"`

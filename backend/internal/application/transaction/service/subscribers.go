@@ -18,7 +18,6 @@ import (
 	"github.com/novriyantoAli/mikrotik-login-page/backend/internal/application/transaction/repository"
 	"github.com/novriyantoAli/mikrotik-login-page/backend/internal/pkg/clock"
 	"github.com/novriyantoAli/mikrotik-login-page/backend/internal/pkg/expirystate"
-	"github.com/novriyantoAli/mikrotik-login-page/backend/internal/pkg/panelwindow"
 	"github.com/novriyantoAli/mikrotik-login-page/backend/internal/pkg/phone"
 )
 
@@ -150,15 +149,7 @@ func subscriberParams(filter *dto.AdminSubscriberFilter) (repository.SubscriberL
 		return params, nil
 	}
 
-	if filter.Page > 0 {
-		params.Page = filter.Page
-	}
-	if filter.PageSize > 0 {
-		params.PageSize = filter.PageSize
-	}
-	if params.PageSize > maxPanelPageSize {
-		params.PageSize = maxPanelPageSize
-	}
+	params.Page, params.PageSize = panelPage(filter.Page, filter.PageSize)
 
 	phoneNumber, err := panelPhoneNumber(filter.PhoneNumber)
 	if err != nil {
@@ -166,23 +157,13 @@ func subscriberParams(filter *dto.AdminSubscriberFilter) (repository.SubscriberL
 	}
 	params.PhoneNumber = phoneNumber
 
-	window, err := panelwindow.Of(filter.ExpiresFrom, filter.ExpiresTo)
+	window, err := panelWindow(filter.ExpiresFrom, filter.ExpiresTo, "expires_")
 	if err != nil {
-		return params, subscriberDayError(err)
+		return params, err
 	}
 	params.ExpiresFrom = window.From
 	params.ExpiresTo = window.To
 	return params, nil
-}
-
-// subscriberDayError renames the refused bound to this search's own fields, so the
-// panel can put the message beside the input the operator actually typed.
-func subscriberDayError(err error) error {
-	var dateError *panelwindow.DateError
-	if errors.As(err, &dateError) {
-		return &FilterError{Field: "expires_" + dateError.Field, Reason: dateError.Reason}
-	}
-	return err
 }
 
 // formatInstant renders one expiration the way every panel column and fixture
@@ -193,7 +174,7 @@ func formatInstant(at time.Time) *string {
 }
 
 // toSubscriberSummary maps one aggregate row for the panel's list. The state comes
-// from pkg/expiry, the same call Account Status makes, so "almost over" flips on
+// from pkg/expirystate, the same call Account Status makes, so "almost over" flips on
 // the same second on both surfaces.
 func toSubscriberSummary(
 	row *repository.SubscriberAggregate,
