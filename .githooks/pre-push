@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Run the repo's own lint before a push, so a mechanical failure the CI would
+# catch (golangci-lint lll, typecheck, prettier) is caught here first.
+# `git push --no-verify` skips this; `make install` installs the tools it needs.
+set -euo pipefail
+make lint
