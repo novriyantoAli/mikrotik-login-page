@@ -1,12 +1,12 @@
 ---
-status: ready
+status: delivered
 judul: Admin Panel — Katalog Package, Daftar Transaction, dan Pengguna Aktif
 pelaku: Admin (owner, support, auditor), Operator hotspot
 ---
 
 # PRD — Admin Panel
 
-> **Status triase:** `ready` — belum ada issue. Dua slice (lihat § Slice).
+> **Status triase:** `delivered` (#51 merge menutup slice terakhir).
 > **Konteks:** `GLOSSARY.md` (glosarium domain, mengikat) dan `docs/adr/` (ADR 0001–0023, ditambah 0024–0028 dari PRD ini).
 > **Ruang lingkup:** monorepo ini. Menambah domain backend `admin` dan aplikasi `admin/`; **Login Page** dan aplikasi pembelian tidak diubah perilakunya.
 
