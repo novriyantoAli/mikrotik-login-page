@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * PRD point 30 makes the domain glossary binding: the interface may not use the
- * words CONTEXT.md rejects. An acceptance criterion only a human can check rots
+ * words GLOSSARY.md rejects. An acceptance criterion only a human can check rots
  * by the next commit, so the check runs here (ADR 0018).
  *
  * The scan is deliberately about *rendered* text: identifiers, Tailwind classes
@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest';
 const sourceDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src');
 
 /**
- * The words CONTEXT.md asks the interface to avoid, with the term it asks for
+ * The words GLOSSARY.md asks the interface to avoid, with the term it asks for
  * instead. `top-up` also matches "topup" and "top up", so no duplicate entries.
  */
 const forbiddenTerms: readonly { term: string; use: string }[] = [

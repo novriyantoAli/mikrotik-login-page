@@ -7,7 +7,7 @@ pelaku: Operator hotspot, Pengguna hotspot, Admin
 # PRD — Integrasi Login Page dengan Alur Pembelian Voucher
 
 > **Status triase:** `delivered` (slice #2–#9 merge)
-> **Konteks:** Lihat `CONTEXT.md` (glosarium domain) dan `docs/adr/` (ADR 0001–0004).
+> **Konteks:** Lihat `GLOSSARY.md` (glosarium domain) dan `docs/adr/` (ADR 0001–0004).
 
 ## Problem Statement
 
@@ -97,4 +97,4 @@ Perubahan dibatasi pada sisi **Login Page**; backend, aplikasi web, dan provisio
 - **Login Page** tetap disajikan oleh RouterOS; variabel template `$(...)` yang ada tetap dipakai.
 - URL basis backend dan URL aplikasi pembelian harus dapat dikonfigurasi per deployment, bukan di-hardcode.
 - Daftar **Package** boleh di-cache singkat di sisi klien, tetapi harus batal saat admin mengubah **Package** (mis. dengan versi/etag pada respons).
-- Glosarium domain di `CONTEXT.md` bersifat mengikat: gunakan istilah **Package**, **Active Period**, **Phone Number**, **PIN**, **Magic Link**, **Extend**, **Transaction**, **Login Page**, **Account Status**, **Admin Panel** — bukan sinonim yang dilarang.
+- Glosarium domain di `GLOSSARY.md` bersifat mengikat: gunakan istilah **Package**, **Active Period**, **Phone Number**, **PIN**, **Magic Link**, **Extend**, **Transaction**, **Login Page**, **Account Status**, **Admin Panel** — bukan sinonim yang dilarang.

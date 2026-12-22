@@ -5,7 +5,7 @@ displays a package list from the backend, the user is directed to a web app
 (Svelte) to buy an active period, then logs in to the hotspot using their phone
 number and PIN.
 
-Domain vocabulary is binding — see [`CONTEXT.md`](CONTEXT.md). Architecture
+Domain vocabulary is binding — see [`GLOSSARY.md`](GLOSSARY.md). Architecture
 decisions live in [`docs/adr/`](docs/adr/), the full requirements in
 [`docs/prd/login-page-voucher-purchase.md`](docs/prd/login-page-voucher-purchase.md)
 (Login Page) and

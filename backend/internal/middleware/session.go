@@ -38,7 +38,7 @@ type SessionSettings struct {
 
 // Session is the authenticated identity every user endpoint works with. It
 // carries the canonical Phone Number, which is the only customer identity this
-// system stores (CONTEXT.md).
+// system stores (GLOSSARY.md).
 type Session struct {
 	PhoneNumber string
 }

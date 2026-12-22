@@ -60,7 +60,7 @@ Rejected alternatives: a signed JWT (no revocation, and ADR 0009 already argued
 against a JS-readable bearer token); storing the token itself in Postgres
 (a database leak would hand out live sessions and links); letting the SMS
 **PIN** authorize **Account Status** (breaks the "lost SMS never strands a
-buyer" requirement in CONTEXT.md); `SameSite=Strict` on the session cookie (the
+buyer" requirement in GLOSSARY.md); `SameSite=Strict` on the session cookie (the
 Magic Link arrives as a top-level navigation from the SMS app, and Strict would
 make that navigation look signed-out); bcrypt for high-entropy tokens (cost
 without a threat model to justify it); and validating `return` only at redirect

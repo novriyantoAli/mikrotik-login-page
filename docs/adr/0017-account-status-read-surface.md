@@ -1,6 +1,6 @@
 # Account Status reads three surfaces, computes "almost over" once, and shares one Extend rule
 
-**Account Status** (CONTEXT.md) is the page that makes a lost SMS stop stranding
+**Account Status** (GLOSSARY.md) is the page that makes a lost SMS stop stranding
 a buyer: it shows the active **Package**, the remaining **Active Period**, the
 current **PIN**, and the **Transaction** history, and it is the door into
 **Extend**. PRD point 6 is explicit that this is not a new domain with a table —

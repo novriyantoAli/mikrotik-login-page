@@ -3,7 +3,7 @@
 Judgement calls a reviewer enforces that no linter can. Mechanical rules —
 formatting, imports, line length, types, banned APIs — are enforced by
 `make lint` and `make typecheck` (`.golangci.yml`, ESLint, Prettier, `tsc`);
-do not restate them here. Domain vocabulary is `CONTEXT.md`; decisions are
+do not restate them here. Domain vocabulary is `GLOSSARY.md`; decisions are
 `docs/adr/`.
 
 ## Shared rules live in one helper
