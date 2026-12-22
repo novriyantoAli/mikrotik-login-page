@@ -23,8 +23,13 @@ import (
 // FreeRADIUS's MySQL is external only, because a clean machine is not expected
 // to have a MySQL server.
 type Dependencies struct {
-	PostgresDSN        string
-	RedisAddr          string
+	PostgresDSN string
+	RedisAddr   string
+	// RedisPassword is the AUTH secret of an external Redis. It is empty for the
+	// redis-server this package starts, which is why the local spawn needs no
+	// secret: a test Redis reachable on the network is a shared one, and the
+	// deployment's own compose Redis requires AUTH (REDIS_PASSWORD).
+	RedisPassword      string
 	FreeRADIUSMySQLDSN string
 
 	stopPostgres func() error
@@ -61,7 +66,17 @@ func StartDependencies() (*Dependencies, error) {
 	deps := &Dependencies{
 		PostgresDSN:        os.Getenv("TEST_POSTGRES_DSN"),
 		RedisAddr:          os.Getenv("TEST_REDIS_ADDR"),
+		RedisPassword:      os.Getenv("TEST_REDIS_PASSWORD"),
 		FreeRADIUSMySQLDSN: os.Getenv("TEST_FREERADIUS_MYSQL_DSN"),
+	}
+
+	// A secret without an address names nothing to authenticate against: the
+	// redis-server started below is passwordless, so silently dropping the value
+	// would leave the operator believing the tests can reach their Redis.
+	if deps.RedisAddr == "" && deps.RedisPassword != "" {
+		return nil, fmt.Errorf(
+			"TEST_REDIS_PASSWORD is set but TEST_REDIS_ADDR is empty: set the address too, " +
+				"or unset the password to use the local redis-server")
 	}
 
 	if deps.PostgresDSN == "" {

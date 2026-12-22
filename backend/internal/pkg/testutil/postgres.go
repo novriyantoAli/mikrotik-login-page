@@ -76,8 +76,10 @@ func ApplyPostgresEnv(t *testing.T, dsn, schema string) {
 	applyEnv(t, PostgresEnv(t, dsn, schema))
 }
 
-// RedisEnv renders the REDIS_* overrides for the test Redis instance.
-func RedisEnv(t *testing.T, addr string) map[string]string {
+// RedisEnv renders the REDIS_* overrides for the test Redis instance. password
+// travels with the address because an external Redis may require AUTH; the one
+// this package starts itself is passwordless, so it passes an empty string.
+func RedisEnv(t *testing.T, addr, password string) map[string]string {
 	t.Helper()
 
 	host, port, err := splitHostPort(addr)
@@ -87,15 +89,15 @@ func RedisEnv(t *testing.T, addr string) map[string]string {
 
 	return map[string]string{
 		"REDIS_ADDR":     host + ":" + port,
-		"REDIS_PASSWORD": "",
+		"REDIS_PASSWORD": password,
 		"REDIS_DB":       "0",
 	}
 }
 
 // ApplyRedisEnv points the application at the test Redis instance.
-func ApplyRedisEnv(t *testing.T, addr string) {
+func ApplyRedisEnv(t *testing.T, addr, password string) {
 	t.Helper()
-	applyEnv(t, RedisEnv(t, addr))
+	applyEnv(t, RedisEnv(t, addr, password))
 }
 
 // MySQLEnv renders the FREERADIUS_MYSQL_* overrides. An empty dsn points at a
