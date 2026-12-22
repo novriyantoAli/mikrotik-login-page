@@ -69,6 +69,7 @@ Domains:
 | `/admin`           | Shell + login; signed in, the home card and password change   |
 | `/admin/paket`     | Package catalog, edit form (owner), activate/deactivate       |
 | `/admin/transaksi` | Transaction search for every role; open a PIN (owner/support) |
+| `/admin/pengguna`  | Subscriber list for every role; verify one against FreeRADIUS |
 | `/admin/admin`     | Team management (owner only)                                  |
 | `/admin/audit`     | Append-only trail reader (owner and auditor)                  |
 
