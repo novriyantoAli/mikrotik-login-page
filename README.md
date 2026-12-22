@@ -14,15 +14,16 @@ decisions live in [`docs/adr/`](docs/adr/), the full requirements in
 
 ## Status
 
-Every in-scope requirement of both PRDs is delivered: the Login Page integration
-(public Package list, credential modes, Active Period) and the backend +
-purchase app (Magic Link, payment, provisioning, Account Status and Extend, then
-the hardening slice of ADR 0018). No slice of either PRD remains unstarted.
+Every in-scope requirement of all three PRDs is delivered: the Login Page
+integration (public Package list, credential modes, Active Period), the
+backend and purchase app (Magic Link, payment, provisioning, Account Status and
+Extend, then the hardening slice of ADR 0018), and the Admin Panel. No slice of
+any PRD remains unstarted.
 
 The **Admin Panel** — managing the Package catalog, listing Transactions, and
-listing active hotspot users — is the only remaining area. It now has a PRD and
-the five ADRs it needed (0024–0028), split into two slices and in progress:
-[`docs/prd/admin-panel.md`](docs/prd/admin-panel.md). Slice 1 has landed its
+listing active hotspot users — carries its PRD and the five ADRs it needed
+(0024–0028), both slices landed:
+[`docs/prd/admin-panel.md`](docs/prd/admin-panel.md). Slice 1 landed its
 foundation and its authentication surface — the
 `admins`/`admin_sessions`/`admin_audit_log` tables, the first owner seeded by
 `migrate`, `packages.is_active`/`version`, the domain's first audited write
@@ -40,7 +41,7 @@ without changing its shape, so a Package is retired rather than deleted and no
 longer comes back on the next deploy. The panel itself (`admin/`) is delivered
 as its own artefact too: its own image and compose service, served under
 `/admin` by the one proxy, with a CI job and a browser journey of its own
-(ADR 0028). Slice 2 has started with the panel's Transaction search:
+(ADR 0028). Slice 2 landed the panel's Transaction search:
 `GET /api/admin/transactions` filters by state, Phone Number, Package and a date
 range, shows the Package terms snapshotted at checkout plus the provisioning
 attempt count and the last SMS outcome, and never carries a PIN. Opening one is
