@@ -95,6 +95,11 @@ func RouterModule() fx.Option {
 				fx.As(new(RouteRegistrar)),
 				fx.ResultTags(routesGroup),
 			),
+			fx.Annotate(
+				adminhandler.NewSubscriberHandler,
+				fx.As(new(RouteRegistrar)),
+				fx.ResultTags(routesGroup),
+			),
 		),
 	)
 }

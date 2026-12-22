@@ -3,22 +3,31 @@
 // what the app renders and what the shared contract fixtures pin (ADR 0017).
 package dto
 
+import "github.com/novriyantoAli/mikrotik-login-page/backend/internal/pkg/expirystate"
+
 // ActivePeriodState is how the app labels the Active Period. The backend computes
 // it from account.expiry_warning_hours against the injected clock, so no client
 // ever compares its own clock with an expiration (ADR 0017).
-type ActivePeriodState string
+//
+// The three states an existing expiration can be in are aliases of expirystate.State:
+// the panel's subscriber list classifies the same expirations, and two sets of
+// string constants is how the two surfaces start disagreeing at the boundary.
+type ActivePeriodState = expirystate.State
 
 const (
 	// StateActive means the Active Period ends later than the warning window.
-	StateActive ActivePeriodState = "active"
+	StateActive = expirystate.StateActive
 	// StateExpiring means it ends within the warning window but not yet.
-	StateExpiring ActivePeriodState = "expiring"
+	StateExpiring = expirystate.StateExpiring
 	// StateExpired means the expiration has passed.
-	StateExpired ActivePeriodState = "expired"
-	// StateNone means FreeRADIUS holds no expiration at all, which is the "never
-	// bought anything" state and is different from a finished one.
-	StateNone ActivePeriodState = "none"
+	StateExpired = expirystate.StateExpired
 )
+
+// StateNone means FreeRADIUS holds no expiration at all, which is the "never
+// bought anything" state and is different from a finished one. It belongs to
+// this surface alone: expirystate.Classify is only asked about an expiration that
+// exists.
+const StateNone ActivePeriodState = "none"
 
 // ActivePeriodResponse is the summary's view of the Active Period. ExpiresAt is
 // RFC 3339 when found, null otherwise; Found keeps "no row" explicit even before

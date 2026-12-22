@@ -73,6 +73,7 @@ type HarnessOption func(*harnessSettings)
 type harnessSettings struct {
 	redisAddr          *string
 	redisPassword      *string
+	redisDB            *int
 	freeRADIUSMySQLDSN *string
 	doubles            []DoublesOption
 }
@@ -116,6 +117,7 @@ func NewAPIHarness(t *testing.T, options ...HarnessOption) *APIHarness {
 	settings := harnessSettings{
 		redisAddr:          &deps.RedisAddr,
 		redisPassword:      &deps.RedisPassword,
+		redisDB:            &deps.RedisDB,
 		freeRADIUSMySQLDSN: &deps.FreeRADIUSMySQLDSN,
 	}
 	for _, option := range options {
@@ -124,7 +126,7 @@ func NewAPIHarness(t *testing.T, options ...HarnessOption) *APIHarness {
 
 	schema := NewPostgresSchema(t, deps.PostgresDSN)
 	ApplyPostgresEnv(t, deps.PostgresDSN, schema)
-	ApplyRedisEnv(t, *settings.redisAddr, *settings.redisPassword)
+	ApplyRedisEnv(t, *settings.redisAddr, *settings.redisPassword, *settings.redisDB)
 	ApplyMySQLEnv(t, *settings.freeRADIUSMySQLDSN)
 	ApplyPINEnv(t)
 	// Every test schema is a fresh deployment, so `migrate` needs the first-owner

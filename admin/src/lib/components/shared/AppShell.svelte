@@ -96,6 +96,12 @@
             >
               Transaksi
             </a>
+            <a
+              class="hover:text-foreground underline-offset-4 hover:underline"
+              href={resolve('/pengguna')}
+            >
+              Pengguna
+            </a>
             {#if session.role === 'owner'}
               <a
                 class="hover:text-foreground underline-offset-4 hover:underline"

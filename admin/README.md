@@ -12,7 +12,7 @@ The panel is separate from the purchase app on purpose: it is mounted at
 
 | Path                         | Role                                                                                               |
 | ---------------------------- | -------------------------------------------------------------------------------------------------- |
-| `src/routes/`                | Thin route adapters (`/` home + login, `/paket`, `/transaksi`, `/admin`, `/audit`)                 |
+| `src/routes/`                | Thin route adapters (`/` home + login, `/paket`, `/transaksi`, `/pengguna`, `/admin`, `/audit`)    |
 | `src/lib/api/client.ts`      | The single axios instance, one normalised error shape, the 401-notification seam                   |
 | `src/lib/config/env.ts`      | Typed wrapper over the build-time `VITE_*` values                                                  |
 | `src/lib/domains/<domain>/`  | Vertical slice: `schemas/` (zod), `api/`, `queries/`, optional `state/`, `components/`, `index.ts` |
@@ -46,6 +46,15 @@ Domains:
 - `admins` — owner-only team management: list, create, reset password,
   activate/deactivate. The UI hides what a role may not do; the server enforces
   it.
+- `subscribers` — the active-subscriber list (every role): one row per Phone
+  Number with a provisioned Transaction, aggregated in SQL from the application's
+  own purchase records, so three Extends read as one subscriber whose Active
+  Period ends at the last target FreeRADIUS was given. The screen states its limit
+  in words — the source line reads "menurut catatan pembelian aplikasi" — because
+  an account created directly in FreeRADIUS is not on this list. Each row can be
+  verified against FreeRADIUS, which is the only place the two records meet: a
+  mismatch and an unreadable MySQL are different answers, and the second one never
+  renders as an inactive buyer.
 - `audit` — the append-only trail reader (owner and auditor): filter by actor,
   action and date range, with the shared `{data, total_count, page, page_size}`
   pagination. A catalog edit opens as `before → after` per changed field, a
@@ -122,6 +131,9 @@ backend integration tests decode. `admin-login.request.json`,
 fails the other side's suite. `admin-audit.response.json` is the trail reader's
 contract: the envelope and columns are strict, while `payload` stays an open
 record so a new audited field does not break the page.
+`admin-subscribers.response.json` and `admin-subscriber-verify.response.json` are
+the subscriber list's and its verification's contracts; both are strict, so a row
+that grows a field — a PIN, say — fails to parse instead of reaching a table cell.
 
 ## Deliberate deviations from the frontend architecture standard
 

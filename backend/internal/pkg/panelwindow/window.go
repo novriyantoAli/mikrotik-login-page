@@ -1,12 +1,12 @@
-// Package panelwindow parses the Admin Panel's day-range filters. Both panel
-// lists (the Transaction search and the audit reader) ask for "23 October", not for
-// an instant, and both mean the deployment's own day (WIB) — the same zone the panel
-// renders timestamps in, so a filter and the column an operator just read can never
-// disagree by seven hours.
+// Package panelwindow parses the Admin Panel's day-range filters. Every panel list
+// (the Transaction search, the audit reader and the subscriber list) asks for
+// "23 October", not for an instant, and all of them mean the deployment's own day
+// (WIB) — the same zone the panel renders timestamps in, so a filter and the column
+// an operator just read can never disagree by seven hours.
 //
-// It lives here rather than in either domain because the window is one rule with one
-// shape; two copies would drift the day one of them learns about a new bound. The
-// operator-facing wording travels with the error, so both readers refuse a typo the
+// It lives here rather than in one domain because the window is one rule with one
+// shape; three copies would drift the day one of them learns about a new bound. The
+// operator-facing wording travels with the error, so every reader refuses a typo the
 // same way.
 package panelwindow
 

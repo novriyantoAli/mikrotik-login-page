@@ -110,7 +110,7 @@ func TestBuiltAPI_ServesHealthAndStopsOnSIGTERM(t *testing.T) {
 
 	env := mergeEnv(
 		testutil.PostgresEnv(t, deps.PostgresDSN, schema),
-		testutil.RedisEnv(t, deps.RedisAddr, deps.RedisPassword),
+		testutil.RedisEnv(t, deps.RedisAddr, deps.RedisPassword, deps.RedisDB),
 		testutil.MySQLEnv(t, deps.FreeRADIUSMySQLDSN),
 		map[string]string{
 			"SERVER_HOST": "127.0.0.1",
@@ -163,7 +163,7 @@ func TestBuiltWorker_StartsAndStopsOnSIGTERM(t *testing.T) {
 
 	cmd := exec.Command(binary)
 	cmd.Dir = t.TempDir()
-	cmd.Env = processEnv(t, testutil.RedisEnv(t, deps.RedisAddr, deps.RedisPassword))
+	cmd.Env = processEnv(t, testutil.RedisEnv(t, deps.RedisAddr, deps.RedisPassword, deps.RedisDB))
 
 	output := &syncBuffer{}
 	cmd.Stdout = output

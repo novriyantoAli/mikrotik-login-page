@@ -51,6 +51,11 @@ var adminRoutes = []string{
 	// The audit reader is owner/auditor only and read-only; its matrix and its
 	// "no write path" test live in admin_audit_reader_test.go (ADR 0027 §3).
 	"GET /api/admin/audit",
+	// The subscriber list and its verification are open to every role and read-only;
+	// their matrix and their "FreeRADIUS does not answer" test live in
+	// admin_subscribers_test.go (ADR 0024 §3).
+	"GET /api/admin/subscribers",
+	"GET /api/admin/subscribers/:phone_number/verify",
 }
 
 // bodyAssertedRoutes are the routes the subtests below cover by asserting what the

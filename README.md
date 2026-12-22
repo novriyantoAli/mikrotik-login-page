@@ -51,7 +51,14 @@ trail's reader has landed as well: `GET /api/admin/audit` gives owner and audito
 one page of the append-only log, filtered by actor, action and WIB date range,
 with the payload rendered as before/after for a catalog edit and as its outcome
 for a reveal — and no endpoint that could change or remove a row (ADR 0027 §3).
-What remains of the plan is the rest of slice 2: active users (#37).
+The subscriber list closes the read surface: `GET /api/admin/subscribers` answers
+one row per Phone Number with a provisioned purchase — last Active Period end,
+newest Package snapshot, purchase count and the derived state, computed from the
+same threshold Account Status uses — and the panel prints the limit in words,
+because an account created directly in FreeRADIUS is not on that list.
+`GET /api/admin/subscribers/{phone_number}/verify` then compares the record with
+FreeRADIUS and keeps "tidak cocok" apart from "tidak dapat diverifikasi", so a
+MySQL outage never reads as an inactive buyer.
 
 One known gap is budgeted outside that plan: the smoke journey runs with the
 modem absent, so a pty AT emulator for the modem edge is separate work, not a

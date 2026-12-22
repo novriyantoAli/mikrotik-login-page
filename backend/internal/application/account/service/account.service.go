@@ -18,6 +18,7 @@ import (
 	"github.com/novriyantoAli/mikrotik-login-page/backend/internal/application/provisioning"
 	transactionservice "github.com/novriyantoAli/mikrotik-login-page/backend/internal/application/transaction/service"
 	"github.com/novriyantoAli/mikrotik-login-page/backend/internal/pkg/clock"
+	"github.com/novriyantoAli/mikrotik-login-page/backend/internal/pkg/expirystate"
 )
 
 // ErrPackageUnknown means the requested Package is not in the catalog, which the
@@ -156,8 +157,9 @@ func (s *service) packageSummary(ctx context.Context, packageID uint) *dto.Packa
 }
 
 // activePeriod turns the FreeRADIUS expiration into the one state the app renders.
-// The boundary is `<=`, the same comparison the Login Page uses, so an Active
-// Period with exactly the warning window left is "expiring" on both surfaces.
+// The classification itself lives in pkg/expirystate so the panel classifies the same
+// Active Periods with the same rule; this function only decides what "no row at
+// all" means, which is this surface's own empty state.
 func activePeriod(
 	current provisioning.Expiration,
 	now time.Time,
@@ -168,14 +170,10 @@ func activePeriod(
 	}
 
 	expiresAt := current.ExpiresAt.UTC()
-	state := dto.StateActive
-	switch remaining := expiresAt.Sub(now); {
-	case remaining <= 0:
-		state = dto.StateExpired
-	case remaining <= warning:
-		state = dto.StateExpiring
-	}
-
 	formatted := expiresAt.Format(time.RFC3339)
-	return dto.ActivePeriodResponse{ExpiresAt: &formatted, Found: true, State: state}
+	return dto.ActivePeriodResponse{
+		ExpiresAt: &formatted,
+		Found:     true,
+		State:     expirystate.Classify(expiresAt, now, warning),
+	}
 }

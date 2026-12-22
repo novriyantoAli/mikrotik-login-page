@@ -39,6 +39,8 @@ silently.
 | `admin-package-update.request.json` | `PUT /api/admin/packages/{id}` (request body) | same two test files |
 | `admin-transactions.response.json` | `GET /api/admin/transactions` (200, one page of the panel's search) | `backend/test/integration/admin_transactions_test.go`, `admin/tests/unit/transactions.contract.test.ts` |
 | `admin-audit.response.json` | `GET /api/admin/audit` (200, one page of the append-only trail) | `backend/test/integration/admin_audit_reader_test.go`, `admin/tests/unit/audit.contract.test.ts` |
+| `admin-subscribers.response.json` | `GET /api/admin/subscribers` (200, one page of the subscriber aggregate) | `backend/test/integration/admin_subscribers_test.go`, `admin/tests/unit/subscribers.contract.test.ts` |
+| `admin-subscriber-verify.response.json` | `GET /api/admin/subscribers/{phone_number}/verify` (200, app record vs FreeRADIUS) | same two test files |
 
 Rules:
 
