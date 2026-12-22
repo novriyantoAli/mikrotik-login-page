@@ -122,7 +122,7 @@ type Transaction struct {
 	// silently disabled reconciliation (ADR 0018).
 	GatewayReference string `gorm:"column:gateway_reference;not null;default:''"`
 	// PhoneNumber is canonical ("628…") and is both the buyer identity and the
-	// future FreeRADIUS username (CONTEXT.md).
+	// future FreeRADIUS username (GLOSSARY.md).
 	PhoneNumber string `gorm:"column:phone_number;not null;uniqueIndex:idx_txn_pending,where:state='pending',priority:1"`
 	PackageID   uint   `gorm:"column:package_id;not null;uniqueIndex:idx_txn_pending,where:state='pending',priority:2"`
 	// PackageName, AmountIDR, DurationMinutes and RateLimit are snapshotted at

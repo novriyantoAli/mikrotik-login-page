@@ -7,7 +7,7 @@ pelaku: Admin (owner, support, auditor), Operator hotspot
 # PRD — Admin Panel
 
 > **Status triase:** `ready` — belum ada issue. Dua slice (lihat § Slice).
-> **Konteks:** `CONTEXT.md` (glosarium domain, mengikat) dan `docs/adr/` (ADR 0001–0023, ditambah 0024–0028 dari PRD ini).
+> **Konteks:** `GLOSSARY.md` (glosarium domain, mengikat) dan `docs/adr/` (ADR 0001–0023, ditambah 0024–0028 dari PRD ini).
 > **Ruang lingkup:** monorepo ini. Menambah domain backend `admin` dan aplikasi `admin/`; **Login Page** dan aplikasi pembelian tidak diubah perilakunya.
 
 ## Problem Statement

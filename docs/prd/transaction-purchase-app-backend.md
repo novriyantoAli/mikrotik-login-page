@@ -7,7 +7,7 @@ pelaku: Pengguna hotspot, Pembeli Extend, Operator hotspot, Admin
 # PRD — Transaksi Package: Backend & Aplikasi Pembelian
 
 > **Status triase:** `delivered` (#17 merge menutup slice terakhir)
-> **Konteks:** `CONTEXT.md` (glosarium domain, mengikat) dan `docs/adr/` (ADR 0001–0009).
+> **Konteks:** `GLOSSARY.md` (glosarium domain, mengikat) dan `docs/adr/` (ADR 0001–0009).
 > **Ruang lingkup:** monorepo baru (`backend/` + `frontend/`) sesuai ADR 0007. **Login Page** sudah selesai (PRD sebelumnya) dan tidak diubah.
 > **Cakupan:** backend + aplikasi pembelian, termasuk **Account Status**. **Admin Panel** di luar cakupan.
 
@@ -140,7 +140,7 @@ Membangun backend Go DDD dan aplikasi pembelian SvelteKit di monorepo ini:
 
 ### Monorepo dan teknologi
 
-1. **Monorepo baru mengikuti ADR 0007.** Backend dan aplikasi pembelian dibangun dari nol di repo ini; `mikrotik-login` hanya dipakai sebagai prior art pola (integrasi gateway, worker queue, auth) dan kosakatanya tidak diadopsi. Repo ini tetap memegang satu `CONTEXT.md`, satu urutan ADR (lanjut di 0010), dan satu API contract antara backend dan aplikasi.
+1. **Monorepo baru mengikuti ADR 0007.** Backend dan aplikasi pembelian dibangun dari nol di repo ini; `mikrotik-login` hanya dipakai sebagai prior art pola (integrasi gateway, worker queue, auth) dan kosakatanya tidak diadopsi. Repo ini tetap memegang satu `GLOSSARY.md`, satu urutan ADR (lanjut di 0010), dan satu API contract antara backend dan aplikasi.
 
 2. **Backend mengikuti arsitektur DDD Go proyek ini.** Fx untuk DI, Gin untuk HTTP, GORM + Postgres untuk data backend, Asynq (Redis) untuk pekerjaan latar, viper untuk config, zap untuk log. Satu domain = satu vertical slice lengkap, layering satu arah `handler → service → repository → entity`, interface di samping implementasi, DTO sebagai satu-satunya hal yang menyeberang batas HTTP.
 
@@ -152,7 +152,7 @@ Membangun backend Go DDD dan aplikasi pembelian SvelteKit di monorepo ini:
 
 5. **Enam domain backend:** `package` (katalog **Package**), `transaction` (**Transaction** beserta state-nya), `payment` (port gateway + adapter Tripay), `provisioning` (penulis akun FreeRADIUS), `notification` (**PIN**/SMS via modem), dan `auth` (**Magic Link** + sesi). Domain `package` hanya membaca katalog pada slice ini; penulisan katalog menunggu **Admin Panel**.
 
-6. **`account` bukan domain sendiri** pada slice ini: **Account Status** adalah komposisi bacaan dari `transaction` (riwayat), `provisioning` (**PIN** dan expiration saat ini), dan `package` (**Package** aktif), karena **Phone Number** adalah satu-satunya identitas klien dan tidak ada record akun (CONTEXT.md). Ini mencegah lahirnya tabel "account" yang akan menduplikasi kebenaran FreeRADIUS.
+6. **`account` bukan domain sendiri** pada slice ini: **Account Status** adalah komposisi bacaan dari `transaction` (riwayat), `provisioning` (**PIN** dan expiration saat ini), dan `package` (**Package** aktif), karena **Phone Number** adalah satu-satunya identitas klien dan tidak ada record akun (GLOSSARY.md). Ini mencegah lahirnya tabel "account" yang akan menduplikasi kebenaran FreeRADIUS.
 
 7. **Tidak ada record pelanggan.** Tabel Postgres yang ditambahkan: `packages`, `transactions`, `sessions`, `magic_link_tokens`, `sms_outbox`. Kebenaran kredensial dan **Active Period** tetap di `radcheck`/`radreply` (ADR 0001) — backend adalah penulis, FreeRADIUS adalah sumber kebenaran saat login. **PIN** terbaru disimpan terenkripsi di Postgres dengan kunci deployment yang berversi, sehingga **Account Status** bisa menampilkannya kembali walau SMS hilang, sementara `radcheck` menyimpan `Cleartext-Password` sebagaimana dibutuhkan CHAP (ADR 0004). Token **Magic Link** dan token sesi hanya disimpan sebagai hash.
 
@@ -173,7 +173,7 @@ Membangun backend Go DDD dan aplikasi pembelian SvelteKit di monorepo ini:
 
 13. **Penjaga akses** untuk semua endpoint pengguna adalah sesi yang valid. Endpoint yang menyebut **Phone Number** di URL atau body wajib mencocokkannya dengan **Phone Number** sesi; ketidakcocokan dijawab sebagai tidak ditemukan, bukan sebagai terlarang, sehingga tidak membocorkan keberadaan data.
 
-14. **Otorisasi Account Status adalah sesi, bukan SMS.** Karena **PIN** yang hilang di SMS tidak boleh mengunci pembeli (CONTEXT.md), endpoint **Account Status** mengembalikan **PIN** saat ini untuk **Phone Number** milik sesi.
+14. **Otorisasi Account Status adalah sesi, bukan SMS.** Karena **PIN** yang hilang di SMS tidak boleh mengunci pembeli (GLOSSARY.md), endpoint **Account Status** mengembalikan **PIN** saat ini untuk **Phone Number** milik sesi.
 
 ### Transaction dan pembayaran
 
@@ -211,7 +211,7 @@ Membangun backend Go DDD dan aplikasi pembelian SvelteKit di monorepo ini:
 
 29. **Kegagalan ditampilkan sebagai keadaan, bukan sebagai halaman error.** Setiap layar punya keadaan memuat, kosong, gagal-dengan-coba-lagi, dan kedaluwarsa-sesi. Kegagalan mengambil katalog atau status tidak boleh menghapus langkah yang sudah dicapai pengguna.
 
-30. **Semua teks antarmuka berbahasa Indonesia** dan memakai istilah domain yang mengikat: **Package**, **Active Period**, **Phone Number**, **PIN**, **Magic Link**, **Extend**, **Transaction**, **Account Status**. Istilah terlarang di CONTEXT.md (Voucher, Order, Renew, top-up, dan seterusnya) tidak boleh muncul di UI maupun di nama tipe.
+30. **Semua teks antarmuka berbahasa Indonesia** dan memakai istilah domain yang mengikat: **Package**, **Active Period**, **Phone Number**, **PIN**, **Magic Link**, **Extend**, **Transaction**, **Account Status**. Istilah terlarang di GLOSSARY.md (Voucher, Order, Renew, top-up, dan seterusnya) tidak boleh muncul di UI maupun di nama tipe.
 
 ### Konfigurasi, kontrak HTTP, dan deployment
 

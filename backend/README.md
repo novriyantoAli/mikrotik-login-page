@@ -4,7 +4,7 @@ The API serves the purchase app and the Login Page contracts; the worker runs
 background jobs; `migrate` applies the schema, the Package seed and the first
 admin owner. All three come from one image with different commands.
 
-Documentation: [`../docs/adr/`](../docs/adr), [`../CONTEXT.md`](../CONTEXT.md),
+Documentation: [`../docs/adr/`](../docs/adr), [`../GLOSSARY.md`](../GLOSSARY.md),
 [`../docs/prd/transaction-purchase-app-backend.md`](../docs/prd/transaction-purchase-app-backend.md).
 
 ## Layout

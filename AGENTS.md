@@ -5,7 +5,7 @@ fires; do not restate it here.
 
 ## Domain language
 
-`CONTEXT.md` is binding: Package, Active Period, Phone Number, PIN, Transaction,
+`GLOSSARY.md` is binding: Package, Active Period, Phone Number, PIN, Transaction,
 Extend, Admin Panel. Use its terms and avoid the ones it lists as alternatives.
 
 ## Where things live
